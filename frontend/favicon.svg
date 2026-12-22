@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="50%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#0f766e" />
+    </linearGradient>
+
+    <!-- Compass Gold Gradient -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+
+    <!-- Ship White/Cyan Gradient -->
+    <linearGradient id="shipGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e0f2fe" />
+    </linearGradient>
+
+    <!-- Wave Gradient -->
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.9" />
+    </linearGradient>
+
+    <filter id="dropShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.35" />
+    </filter>
+  </defs>
+
+  <!-- Background rounded rectangle -->
+  <rect width="512" height="512" rx="115" ry="115" fill="url(#bgGrad)" />
+
+  <!-- Outer subtle glow ring -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.15" />
+  <circle cx="256" cy="256" r="200" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="8 8" stroke-opacity="0.25" />
+
+  <!-- Compass Star (Background Compass) -->
+  <g filter="url(#dropShadow)">
+    <!-- North Pointer (Gold) -->
+    <polygon points="256,65 272,240 256,256" fill="url(#goldGrad)" />
+    <polygon points="256,65 240,240 256,256" fill="#b45309" />
+
+    <!-- South Pointer -->
+    <polygon points="256,447 240,272 256,256" fill="url(#goldGrad)" />
+    <polygon points="256,447 272,272 256,256" fill="#b45309" />
+
+    <!-- East Pointer -->
+    <polygon points="447,256 272,240 256,256" fill="url(#goldGrad)" />
+    <polygon points="447,256 272,272 256,256" fill="#b45309" />
+
+    <!-- West Pointer -->
+    <polygon points="65,256 240,272 256,256" fill="url(#goldGrad)" />
+    <polygon points="65,256 240,240 256,256" fill="#b45309" />
+
+    <!-- Corner Pointers (Sub-points) -->
+    <polygon points="390,122 268,244 256,256" fill="#fde047" opacity="0.8" />
+    <polygon points="390,122 244,268 256,256" fill="#ca8a04" opacity="0.8" />
+    <polygon points="122,390 244,268 256,256" fill="#fde047" opacity="0.8" />
+    <polygon points="122,390 268,244 256,256" fill="#ca8a04" opacity="0.8" />
+
+    <polygon points="390,390 256,256 268,268" fill="#fde047" opacity="0.8" />
+    <polygon points="122,122 256,256 244,244" fill="#fde047" opacity="0.8" />
+  </g>
+
+  <!-- Central Cruise Ship Motif -->
+  <g filter="url(#dropShadow)" transform="translate(0, 10)">
+    <!-- Cruise Ship Funnels (煙突) -->
+    <rect x="238" y="155" width="36" height="32" rx="4" fill="#ef4444" />
+    <polygon points="234,155 278,155 274,145 238,145" fill="#1e293b" />
+    <rect x="238" y="165" width="36" height="6" fill="#ffffff" />
+
+    <!-- Bridge & Superstructure (上部船橋・客室デッキ) -->
+    <path d="M190,225 L198,187 L314,187 L322,225 Z" fill="#f8fafc" />
+    <!-- Bridge windows -->
+    <rect x="206" y="193" width="100" height="8" rx="2" fill="#0369a1" />
+    <rect x="210" y="207" width="92" height="7" rx="2" fill="#0284c7" />
+
+    <!-- Promenade Deck (プロムナード) -->
+    <rect x="175" y="225" width="162" height="22" rx="3" fill="#e2e8f0" />
+    <circle cx="195" cy="236" r="4" fill="#0284c7" />
+    <circle cx="215" cy="236" r="4" fill="#0284c7" />
+    <circle cx="235" cy="236" r="4" fill="#0284c7" />
+    <circle cx="256" cy="236" r="4" fill="#0284c7" />
+    <circle cx="277" cy="236" r="4" fill="#0284c7" />
+    <circle cx="297" cy="236" r="4" fill="#0284c7" />
+    <circle cx="317" cy="236" r="4" fill="#0284c7" />
+
+    <!-- Ship Hull (船体メイン) -->
+    <path d="M140,247 L372,247 C365,285 340,320 280,335 L232,335 C172,320 147,285 140,247 Z" fill="url(#shipGrad)" />
+
+    <!-- Ship Bow Stripe (マリンブルーストライプ) -->
+    <path d="M144,268 L368,268 C360,288 344,308 305,320 L207,320 C168,308 152,288 144,268 Z" fill="#0284c7" />
+    <path d="M152,285 L360,285 C348,303 330,317 290,325 L222,325 C182,317 164,303 152,285 Z" fill="#0369a1" />
+  </g>
+
+  <!-- Dynamic Waves at the bottom (航路と波) -->
+  <path d="M70,355 C140,335 180,375 256,355 C332,335 372,375 442,355 C412,410 340,430 256,430 C172,430 100,410 70,355 Z" fill="url(#waveGrad)" opacity="0.85" />
+  <path d="M100,380 C160,365 200,395 256,380 C312,365 352,395 412,380 C380,420 320,435 256,435 C192,435 132,420 100,380 Z" fill="#ffffff" opacity="0.4" />
+</svg>

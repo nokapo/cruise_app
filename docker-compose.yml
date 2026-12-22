@@ -1,0 +1,26 @@
+services:
+  cruise-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cruise-app
+    ports:
+      - "8095:8080"
+    volumes:
+      - ./backend:/app/backend
+      - ./frontend:/app/frontend
+      - ${CRUISE_DATA_DIR:-./data}:/app/data
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATA_DIR=/app/data
+
+  cruise-tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: cruise-tunnel
+    command: tunnel --url http://cruise-app:8080 --no-autoupdate
+    restart: unless-stopped
+    profiles:
+      - tunnel
+    depends_on:
+      - cruise-app

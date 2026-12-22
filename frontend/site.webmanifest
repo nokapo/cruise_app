@@ -1,0 +1,26 @@
+{
+  "name": "☀️ クルーズ日和 - MSCベリッシマ 2027/1/3 那覇発着",
+  "short_name": "MSCベリッシマ旅",
+  "description": "2027年1月3日発 MSCベリッシマ 那覇発着（石垣島・台湾 基隆・宮古島 4泊5日）の行程、気象庁・台湾CWA天気、海況、寄港地ガイドをスマート管理",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b192c",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

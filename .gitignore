@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+server.log
+access.log
+*_cache.json
+.env
+data/
+ACCESS_REPORT_*.md
+*.docx
