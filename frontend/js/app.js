@@ -736,6 +736,14 @@ function renderQuickGlancePanel(schedule, itinerary) {
         </div>
       </div>
 
+      <!-- 気象予報の切替仕様に関する注記 -->
+      <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 flex items-start gap-2 leading-relaxed">
+        <i data-lucide="info" class="w-4 h-4 text-blue-500 shrink-0 mt-0.5"></i>
+        <span>
+          <b>気象予報の仕様について:</b> 気象庁 (JMA) の週間予報は<b>7日先まで</b>のため、8〜16日先の期間は <b>Open-Meteo 長期予報</b> を表示しています（Yahoo!天気アプリの「17日間天気」とは予報モデルが異なるため数値に差が出る場合があります）。各寄港地の<b>7日前</b>に入ると順次、公式週間予報へ自動で切り替わります。
+        </span>
+      </div>
+
       <!-- 1. デスクトップ・PC用 テーブル表示 (md以上) -->
       <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">

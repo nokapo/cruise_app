@@ -625,7 +625,12 @@ const WeatherModule = {
         relBadge = `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">確度 ${rel}</span>`;
       }
       if (exactMatch) {
-        forecastDateBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 whitespace-nowrap">🎯 当日予報同期済</span>`;
+        const isLongRangeOm = exactMatch.rawWeather && exactMatch.rawWeather.includes("Open-Meteo");
+        if (isLongRangeOm) {
+          forecastDateBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300 whitespace-nowrap" title="気象庁・Yahoo!天気Webの週間予報は7日先までのため、8日先以降はOpen-Meteo長期予報を表示しています。7日前より公式週間予報へ自動切替されます。">🌐 長期予報(Open-Meteo) ※7日前より公式切替</span>`;
+        } else {
+          forecastDateBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 whitespace-nowrap">🎯 当日予報同期済</span>`;
+        }
       } else {
         forecastDateBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap" title="気象庁・Open-Meteoの16日予報期間外のため現在の現地気象を表示しています">📡 現地最新気象${winterNormal ? ` (1月平年 ${winterNormal})` : ''}</span>`;
       }
@@ -773,7 +778,12 @@ const WeatherModule = {
         relBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">確度 ${rel}</span>`;
       }
       if (exactMatch) {
-        forecastDateBadge = `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 whitespace-nowrap">🎯 当日予報同期済</span>`;
+        const isLongRangeOm = exactMatch.rawWeather && exactMatch.rawWeather.includes("Open-Meteo");
+        if (isLongRangeOm) {
+          forecastDateBadge = `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-300 whitespace-nowrap">🌐 長期予報(7日前より公式切替)</span>`;
+        } else {
+          forecastDateBadge = `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 whitespace-nowrap">🎯 当日予報同期済</span>`;
+        }
       } else {
         forecastDateBadge = `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">📡 現況${winterNormal ? ` (1月平年 ${winterNormal})` : ''}</span>`;
       }
