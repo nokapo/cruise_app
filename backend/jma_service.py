@@ -505,13 +505,19 @@ def wmo_to_desc(code: str) -> tuple:
     c = int(code) if code.isdigit() else 0
     if c == 0:
         return ("快晴", "sun")
-    elif c in [1, 2]:
-        return ("晴れ", "cloud-sun")
+    elif c == 1:
+        return ("晴れ", "sun")
+    elif c == 2:
+        return ("晴れ時々くもり", "cloud-sun")
     elif c == 3:
         return ("くもり", "cloud")
     elif c in [45, 48]:
         return ("霧", "cloud-fog")
-    elif c in [51, 53, 55, 61, 63, 65, 80, 81, 82]:
+    elif c in [51, 53]:
+        return ("くもり", "cloud")
+    elif c in [55, 61, 80]:
+        return ("くもり一時雨", "cloud-rain")
+    elif c in [63, 65, 81, 82]:
         return ("雨", "cloud-rain")
     elif c in [71, 73, 75, 85, 86]:
         return ("雪", "cloud-snow")

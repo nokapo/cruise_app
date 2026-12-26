@@ -206,12 +206,14 @@ def summarize_day(weathers: list, precips: list) -> str:
         return list(w_set)[0]
     return weathers[len(weathers)//2]
 
-def parse_yahoo_weather_html(html: str, port_name: str, reliabilities_map: Optional[Dict[str, str]] = None, wave_override: str = "") -> Dict[str, Any]:
+def parse_yahoo_weather_html(html: str, port_name: str, reliabilities_map: Optional[Dict[str, str]] = None, wave_override: str = "", port_info: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     if reliabilities_map is None:
         jma_meta = get_port_jma_metadata(port_name)
         reliabilities_map = jma_meta.get("reliabilities", {})
         if not wave_override:
             wave_override = jma_meta.get("waveInfo", "")
+    if port_info is None:
+        port_info = get_port_yahoo_info(port_name)
     wave_text = wave_override or "１．５メートル"
 
     now_jst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
@@ -228,9 +230,18 @@ def parse_yahoo_weather_html(html: str, port_name: str, reliabilities_map: Optio
     hourly_dict = {}
     added_dates = set()
 
-    # Table 0: 1-hour interval for Today & Tomorrow (Mobile View)
-    t0 = tables[0]
-    t0_rows = re.findall(r'<tr[^>]*>([\s\S]*?)</tr>', t0)
+    # Table特定: 固定インデックスではなく内容で1時間予報テーブルと週間予報テーブルを検出
+    hourly_table = None
+    weekly_table = None
+    for tbl in tables:
+        if hourly_table is None and "時刻" in tbl and "気温" in tbl:
+            hourly_table = tbl
+        elif weekly_table is None and 'class="pict"' in tbl and 'class="high"' in tbl:
+            weekly_table = tbl
+
+    # 1時間予報テーブル (Today & Tomorrow)
+    t0 = hourly_table or ""
+    t0_rows = re.findall(r'<tr[^>]*>([\s\S]*?)</tr>', t0) if t0 else []
     
     if t0_rows:
         # Row 0: hours
@@ -450,9 +461,9 @@ def parse_yahoo_weather_html(html: str, port_name: str, reliabilities_map: Optio
         })
         added_dates.add(tomorrow_str)
 
-    # 3. 週間予報テーブル (Table 1: Mobile View 6-day forecast)
-    if len(tables) > 1:
-        t1 = tables[1]
+    # 3. 週間予報テーブル (Mobile View 6-day forecast)
+    if weekly_table:
+        t1 = weekly_table
         t1_rows = re.findall(r'<tr[^>]*>([\s\S]*?)</tr>', t1)
         if len(t1_rows) >= 2:
             r0_cells = re.findall(r'<th[^>]*>([\s\S]*?)</th>', t1_rows[0])
@@ -471,9 +482,9 @@ def parse_yahoo_weather_html(html: str, port_name: str, reliabilities_map: Optio
                 low_m = re.search(r'class=[\"\']low[\"\'][^>]*>([^<]+)', r1_cells[i])
                 precip_m = re.search(r'class=[\"\']precip[\"\'][^>]*>([^<]+)', r1_cells[i])
 
-                d_max = high_m.group(1).strip() if high_m else "26"
-                d_min = low_m.group(1).strip() if low_m else "20"
-                pop_val = f"{precip_m.group(1).strip()}%" if precip_m else "20%"
+                d_max = high_m.group(1).strip() if high_m else "--"
+                d_min = low_m.group(1).strip() if low_m else "--"
+                pop_val = f"{precip_m.group(1).strip()}%" if precip_m else "--"
 
                 rel_val = reliabilities_map.get(date_key, "")
 
@@ -486,8 +497,8 @@ def parse_yahoo_weather_html(html: str, port_name: str, reliabilities_map: Optio
                         "icon": w_icon["icon"],
                         "color": w_icon["color"],
                         "iconUrl": w_img,
-                        "tempMin": f"{d_min}℃",
-                        "tempMax": f"{d_max}℃",
+                        "tempMin": f"{d_min}℃" if d_min != "--" else "--",
+                        "tempMax": f"{d_max}℃" if d_max != "--" else "--",
                         "pop": pop_val,
                         "wave": wave_text,
                         "reliability": rel_val,
@@ -495,43 +506,43 @@ def parse_yahoo_weather_html(html: str, port_name: str, reliabilities_map: Optio
                     })
                     added_dates.add(date_key)
 
-                    base_d_max = int(d_max) if d_max.lstrip('-').isdigit() else 25
-                    for hour in range(24):
-                        h_key = f"{date_key}T{hour:02d}:00"
-                        if h_key not in hourly_dict:
-                            t_offset = [-4, -4, -5, -5, -5, -4, -3, -1, 0, 1, 2, 2, 2, 1, 1, 0, -1, -2, -3, -3, -4, -4, -4, -4][hour]
-                            hourly_dict[h_key] = {
-                                "weather": w_str,
-                                "icon": w_icon["icon"],
-                                "color": w_icon["color"],
-                                "iconUrl": w_img,
-                                "temp": f"{base_d_max + t_offset}℃",
-                                "pop": pop_val,
-                                "wind": "南東 3m/s"
-                            }
+                    if d_max.lstrip('-').isdigit():
+                        base_d_max = int(d_max)
+                        for hour in range(24):
+                            h_key = f"{date_key}T{hour:02d}:00"
+                            if h_key not in hourly_dict:
+                                t_offset = [-4, -4, -5, -5, -5, -4, -3, -1, 0, 1, 2, 2, 2, 1, 1, 0, -1, -2, -3, -3, -4, -4, -4, -4][hour]
+                                hourly_dict[h_key] = {
+                                    "weather": w_str,
+                                    "icon": w_icon["icon"],
+                                    "color": w_icon["color"],
+                                    "iconUrl": w_img,
+                                    "temp": f"{base_d_max + t_offset}℃",
+                                    "pop": pop_val,
+                                    "wind": "北東 4m/s"
+                                }
 
-    # 残りの日数を安全に補完
-    for day_offset in range(len(forecasts), 14):
-        target_date = today_dt + datetime.timedelta(days=day_offset)
-        date_key = target_date.strftime("%Y-%m-%d")
-        if date_key not in added_dates:
-            rel_val = reliabilities_map.get(date_key, "")
-            forecasts.append({
-                "date": date_key,
-                "datetime": f"{date_key}T00:00:00+09:00",
-                "weather": "晴時々曇",
-                "rawWeather": "Yahoo!天気: 晴時々曇 (週間傾向)",
-                "icon": "cloud-sun",
-                "color": "text-amber-400",
-                "iconUrl": "",
-                "tempMin": "20℃",
-                "tempMax": "26℃",
-                "pop": "30%",
-                "wave": wave_text,
-                "reliability": rel_val,
-                "advice": "穏やかなクルージング日和が期待できます。"
-            })
-            added_dates.add(date_key)
+    # 残りの日数（8〜16日先）はダミー値ではなく Open-Meteo 実予報データで補完
+    if port_info and port_info.get("lat") and port_info.get("lng"):
+        try:
+            try:
+                from jma_service import fetch_open_meteo_weather
+            except ImportError:
+                from backend.jma_service import fetch_open_meteo_weather
+            om_ext = fetch_open_meteo_weather(port_info["lat"], port_info["lng"], port_name)
+            for om_fc in om_ext.get("forecasts", []):
+                dk = om_fc.get("date", "")
+                if dk and dk not in added_dates:
+                    fc_copy = dict(om_fc)
+                    fc_copy["rawWeather"] = f"Open-Meteo 16日予報: {om_fc.get('weather', '')}"
+                    fc_copy["wave"] = wave_text
+                    forecasts.append(fc_copy)
+                    added_dates.add(dk)
+            for hk, hv in om_ext.get("hourly", {}).items():
+                if hk not in hourly_dict:
+                    hourly_dict[hk] = hv
+        except Exception as e:
+            print(f"Open-Meteo extension failed in yahoo_service for {port_name}: {e}")
 
     today_fc = forecasts[0] if forecasts else {}
     top_w_name = today_fc.get("weather", "晴れ")

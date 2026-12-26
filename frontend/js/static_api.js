@@ -164,10 +164,13 @@
   function wmoToDesc(code) {
     const c = parseInt(code, 10) || 0;
     if (c === 0) return { text: "快晴", icon: "sun", color: "text-amber-500" };
-    if (c === 1 || c === 2) return { text: "晴れ時々くもり", icon: "cloud-sun", color: "text-amber-400" };
+    if (c === 1) return { text: "晴れ", icon: "sun", color: "text-amber-500" };
+    if (c === 2) return { text: "晴れ時々くもり", icon: "cloud-sun", color: "text-amber-400" };
     if (c === 3) return { text: "くもり", icon: "cloud", color: "text-slate-400" };
     if (c === 45 || c === 48) return { text: "霧", icon: "cloud-fog", color: "text-slate-400" };
-    if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(c)) return { text: "雨", icon: "cloud-rain", color: "text-blue-500" };
+    if (c === 51 || c === 53) return { text: "くもり", icon: "cloud", color: "text-slate-400" };
+    if ([55, 61, 80].includes(c)) return { text: "くもり一時雨", icon: "cloud-rain", color: "text-sky-400" };
+    if ([63, 65, 81, 82].includes(c)) return { text: "雨", icon: "cloud-rain", color: "text-blue-500" };
     if ([71, 73, 75, 85, 86].includes(c)) return { text: "雪", icon: "cloud-snow", color: "text-cyan-400" };
     if ([95, 96, 99].includes(c)) return { text: "雷雨", icon: "cloud-lightning", color: "text-blue-600" };
     return { text: "晴れ時々くもり", icon: "cloud-sun", color: "text-amber-400" };

@@ -362,8 +362,10 @@ const WeatherModule = {
             iconUrl = h.iconUrl;
           }
           
-          // Yahoo!天気または海外港（Open-Meteo）の場合、時間別天候・アイコン・PoPを採用
-          if (!weatherData.source || (!weatherData.source.includes("JMA") && !weatherData.source.includes("気象庁"))) {
+          // Open-Meteo長期予報の該当日、またはYahoo!天気/海外港の場合は時間別天候・アイコン・PoPを採用
+          const isOpenMeteoDay = matchedForecast.rawWeather && matchedForecast.rawWeather.includes("Open-Meteo");
+          const isJmaSource = weatherData.source && (weatherData.source.includes("JMA") || weatherData.source.includes("気象庁"));
+          if (!isJmaSource || isOpenMeteoDay) {
             weatherName = h.weather;
             iconName = h.icon;
             colorName = h.color;
